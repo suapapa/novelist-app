@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import re
 import subprocess
-import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 from app.config import Settings
+from app.skills.runner import uv_python_cmd
 
 SLUG_RE = re.compile(r"[^\w]+", re.UNICODE)
 SAFE_SEGMENT = re.compile(r"^[\w.\-]+$", re.UNICODE)
@@ -86,14 +86,13 @@ def create_project(settings: Settings, title: str, language: str | None = None) 
     if not script.is_file():
         raise FileNotFoundError(f"create-novel-project harness missing: {script}")
 
-    cmd = [
-        sys.executable,
+    cmd = uv_python_cmd(
         str(script),
         "--project-root",
         str(destination),
         "--title",
         title.strip() or "Untitled Novel",
-    ]
+    )
     lang = language or settings.app_locale
     if lang:
         cmd.extend(["--language", lang])

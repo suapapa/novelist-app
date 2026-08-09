@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 from app.config import Settings
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,11 @@ def skill_dir(settings: Settings, skill_name: str) -> Path:
     return path
 
 
+def uv_python_cmd(*args: str) -> list[str]:
+    """Build a `uv run python ...` command scoped to the backend project."""
+    return ["uv", "run", "--project", str(BACKEND_ROOT), "python", *args]
+
+
 def run_python_script(
     script: Path,
     args: list[str],
@@ -35,7 +41,7 @@ def run_python_script(
     cwd: Path | None = None,
     timeout: int = 300,
 ) -> HarnessResult:
-    cmd = [sys.executable, str(script), *args]
+    cmd = uv_python_cmd(str(script), *args)
     completed = subprocess.run(
         cmd,
         capture_output=True,

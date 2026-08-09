@@ -164,9 +164,11 @@ Two actions only:
 Preferred Korean bootstrap (better than bare “뭐부터 해야해?”):
 
 ```text
-새 소설 프로젝트를 방금 만들었어. 지금 워크스페이스 상태를 확인하고,
-premise·장르·제약을 잡기 위해 나에게 필요한 질문과 선택지를 UI로 제안해 줘.
-한국어로 진행하고, 내가 고르거나 답하면 바로 다음 단계(세계관/인물/플롯 중 적절한 것)로 이어가 줘.
+앱 UI로 새 소설 워크스페이스를 방금 만들었어. 스캐폴드는 이미 ws/ 아래에 있고
+제목도 채워져 있어. create-novel-project나 프로젝트 생성을 다시 제안하지 마.
+list_workspace_tree와 project.md를 확인한 뒤, premise·장르·제약을 잡기 위한
+질문과 선택지를 UI로 제안해 줘. 한국어로 진행하고, 내가 고르거나 답하면 바로
+다음 단계(세계관/인물/플롯 중 적절한 것)로 이어가 줘.
 ```
 
 Locale ≠ `ko` → same intent in the configured language.

@@ -42,7 +42,9 @@ def test_agent_info_lists_tools(client: TestClient) -> None:
 def test_bootstrap_prompt_korean(client: TestClient) -> None:
     res = client.get("/api/agent/bootstrap-prompt")
     assert res.status_code == 200
-    assert "premise" in res.json()["prompt"]
+    prompt = res.json()["prompt"]
+    assert "premise" in prompt
+    assert "create-novel-project" in prompt
 
 
 def test_write_character_harness(settings: Settings) -> None:

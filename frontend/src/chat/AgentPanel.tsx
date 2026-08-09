@@ -29,7 +29,11 @@ function BootstrapOnce({
     description: "Active novelist workspace",
     value: {
       projectId,
-      note: "Pass this projectId to every skill/workspace tool call. After writes, call refresh_workspace_ui and open_workspace_file.",
+      workspaceStatus: "already_scaffolded_under_ws",
+      note:
+        "Pass this projectId to every skill/workspace tool call. " +
+        "Do not call create_novel_project or restart from project creation. " +
+        "After writes, call refresh_workspace_ui and open_workspace_file.",
     },
   });
 
@@ -41,10 +45,14 @@ function BootstrapOnce({
       const res = await fetch("/api/agent/bootstrap-prompt");
       const data = (await res.json()) as { prompt: string };
       if (cancelled) return;
+      const prompt =
+        `${data.prompt}\n\n` +
+        `Active projectId: \`${projectId}\`. ` +
+        `Use this projectId for every tool call. Do not create another project.`;
       await appendMessage({
         id: `bootstrap-${projectId}`,
         role: "user",
-        content: data.prompt,
+        content: prompt,
       } as unknown as Parameters<typeof appendMessage>[0]);
       onBootstrapConsumed();
     })().catch(() => {
@@ -87,7 +95,9 @@ export function AgentPanel({
         <CopilotChat
           labels={{
             title: "novelist-app",
-            initial: "이야기를 어떻게 이어갈지 함께 정해 봐요.",
+            initial: bootstrap
+              ? "이 워크스페이스는 이미 준비됐어요. premise·장르·제약부터 같이 잡아 볼까요?"
+              : "이 소설 워크스페이스에서 다음에 손볼 부분을 같이 정해 봐요.",
           }}
         />
       </CopilotKit>

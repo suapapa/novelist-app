@@ -9,7 +9,8 @@ DEST="$ROOT/ws/demo"
 mkdir -p "$ROOT/ws"
 rm -rf "$DEST"
 
-python3 "$SKILL_DIR/scripts/create_novel_project.py" \
+uv run --project "$ROOT/backend" python \
+  "$SKILL_DIR/scripts/create_novel_project.py" \
   --project-root "$DEST" \
   --title "Demo Novel" \
   --language ko

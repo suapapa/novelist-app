@@ -9,9 +9,7 @@ fi
 
 (
   cd "$ROOT/backend"
-  # shellcheck disable=SC1091
-  source .venv/bin/activate
-  exec uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+  exec uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ) &
 BACK_PID=$!
 

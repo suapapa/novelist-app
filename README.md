@@ -8,18 +8,18 @@
 cp .env.example .env
 # OPENAI_APIKEY / OPENAI_BASE_URL / OPENAI_MODEL 또는 Gemini 키 설정
 
-# backend
+# backend (requires uv: https://docs.astral.sh/uv/)
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv sync
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 # frontend (다른 터미널)
 cd frontend
 npm install
 npm run dev
 ```
+
+또는 루트에서 `./scripts/dev.sh` 로 백엔드+프론트를 함께 띄울 수 있습니다.
 
 브라우저: http://127.0.0.1:5173
 
@@ -44,7 +44,7 @@ npm run dev
 
 ```bash
 ./scripts/smoke_create_project.sh
-cd backend && . .venv/bin/activate && pytest -q
+cd backend && uv run pytest -q
 ```
 
 ## Notes

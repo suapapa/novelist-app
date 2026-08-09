@@ -25,7 +25,13 @@ def _project_root(project_id: str) -> Path:
 
 
 def create_novel_project(title: str, language: str | None = None) -> str:
-    """Create a new novel workspace under ws/ from the Novelist scaffold."""
+    """Create a brand-new novel workspace under ws/ from the Novelist scaffold.
+
+    Do not call this when CopilotKit/context already has an active projectId or
+    when the author is continuing an open workspace — the app UI scaffolds new
+    projects before chat starts. Use only for an explicit request to create a
+    separate additional workspace.
+    """
     project = service.create_project(_settings(), title, language)
     return json.dumps(
         {
