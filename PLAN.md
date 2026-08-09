@@ -1,6 +1,6 @@
 # novelist-app — Implementation Plan
 
-> Status: **Approved requirements** (2026-08-09). Implementation starts after this document is accepted.
+> Status: **Implemented through Phase 5** (2026-08-09). Follow-ups: cover studio UI, multi-user.
 > Brand: **novelist-app** · Locale default: **ko** (env-selectable)
 
 ---
