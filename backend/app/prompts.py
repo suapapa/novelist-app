@@ -73,6 +73,8 @@ def build_instruction(settings: Settings, project_id: str | None = None) -> str:
         project_block = (
             "CopilotKit properties/context normally supply the active `projectId` "
             "for the open workspace tab. Always use that projectId for tool calls.\n"
+            "Project ids are `ws/<folder>` names (slugs), never UUIDs — do not invent "
+            "`00000000-0000-0000-0000-000000000000` or any other UUID as project_id.\n"
             "The app UI (not you) scaffolds new novels under `ws/<slug>/` before "
             "chat starts. When a projectId is present — or the author says they "
             "just created / opened a project — treat the workspace as already "

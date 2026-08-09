@@ -153,10 +153,13 @@ function WorkspaceBody({
       )}
 
       <div className="workspace-body">
-        <aside className="file-tree">
-          <h3>Files</h3>
-          {tree ? <FileTree node={tree} activePath={filePath} onOpen={openFile} /> : <p>로딩…</p>}
-        </aside>
+        <AgentPanel
+          projectId={active.id}
+          projectTitle={active.title}
+          bootstrap={Boolean(active.bootstrap)}
+          openPath={filePath}
+          onBootstrapConsumed={() => onBootstrapConsumed(active.id)}
+        />
         <section className="editor-pane">
           <div className="editor-toolbar">
             <span className="editor-path">{filePath ?? "파일 없음"}</span>
@@ -170,16 +173,13 @@ function WorkspaceBody({
               <MarkdownEditor value={content} onChange={setContent} />
             </div>
           ) : (
-            <p className="editor-empty">왼쪽에서 파일을 선택하세요.</p>
+            <p className="editor-empty">오른쪽에서 파일을 선택하세요.</p>
           )}
         </section>
-        <AgentPanel
-          projectId={active.id}
-          projectTitle={active.title}
-          bootstrap={Boolean(active.bootstrap)}
-          openPath={filePath}
-          onBootstrapConsumed={() => onBootstrapConsumed(active.id)}
-        />
+        <aside className="file-tree">
+          <h3>Files</h3>
+          {tree ? <FileTree node={tree} activePath={filePath} onOpen={openFile} /> : <p>로딩…</p>}
+        </aside>
       </div>
     </div>
   );

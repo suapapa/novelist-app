@@ -1,5 +1,10 @@
-import { useEffect, useRef } from "react";
-import { CopilotKit, useCopilotChat, useCopilotReadable } from "@copilotkit/react-core";
+import { useEffect, useRef, useState } from "react";
+import {
+  CopilotKit,
+  useCoAgent,
+  useCopilotChat,
+  useCopilotReadable,
+} from "@copilotkit/react-core";
 import { CopilotChat } from "@copilotkit/react-ui";
 import { basicCatalog } from "@copilotkit/a2ui-renderer";
 import "@copilotkit/react-ui/styles.css";
@@ -12,6 +17,25 @@ type Props = {
   openPath: string | null;
   onBootstrapConsumed: () => void;
 };
+
+type AgentWorkspaceState = {
+  projectId: string;
+  openPath: string | null;
+};
+
+/** Keep AG-UI session state aligned with the open workspace tab. */
+function ProjectStateBridge({ projectId, openPath }: { projectId: string; openPath: string | null }) {
+  const [state, setState] = useState<AgentWorkspaceState>({ projectId, openPath });
+  useEffect(() => {
+    setState({ projectId, openPath });
+  }, [projectId, openPath]);
+  useCoAgent<AgentWorkspaceState>({
+    name: "novelist",
+    state,
+    setState,
+  });
+  return null;
+}
 
 function BootstrapOnce({
   enabled,
@@ -33,7 +57,8 @@ function BootstrapOnce({
       note:
         "Pass this projectId to every skill/workspace tool call. " +
         "Do not call create_novel_project or restart from project creation. " +
-        "After writes, call refresh_workspace_ui and open_workspace_file.",
+        "After writes, call refresh_workspace_ui and open_workspace_file. " +
+        "Never invent a UUID; project ids are ws/ folder names.",
     },
   });
 
@@ -86,6 +111,7 @@ export function AgentPanel({
         a2ui={{ catalog: basicCatalog }}
         properties={{ projectId, openPath }}
       >
+        <ProjectStateBridge projectId={projectId} openPath={openPath} />
         <WorkspaceFrontendTools />
         <BootstrapOnce
           enabled={bootstrap}
