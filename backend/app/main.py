@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.agent_runtime import default_bootstrap_message, run_agent_turn
+from app.agui import mount_agui
 from app.config import Settings, get_settings
 from app.workspace import service
 
@@ -146,6 +147,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except Exception as exc:  # noqa: BLE001 - surface LLM/config errors to client
             raise HTTPException(status_code=500, detail=str(exc)) from exc
 
+    mount_agui(app, settings)
     return app
 
 

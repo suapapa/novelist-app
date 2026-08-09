@@ -12,6 +12,7 @@ dependencies = [
   "pydantic-settings>=2.6.0",
   "google-adk>=2.0.0",
   "litellm>=1.84.0",
+  "ag-ui-adk>=0.7.0",
 ]
 
 [project.optional-dependencies]

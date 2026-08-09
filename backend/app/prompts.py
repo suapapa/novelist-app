@@ -54,8 +54,14 @@ Respond in locale `{locale}` unless the author requests another language.
 
 {project_line}
 
-Follow the Novelist operating contract below. Prefer structured proposals
-(questions with clear options) over long monologues. Use harness tools to write
+When CopilotKit/context provides an active project_id, always pass that same
+project_id to every workspace/skill tool call.
+
+Prefer proposing next steps as interactive A2UI surfaces (via generate_a2ui)
+with clear choices and short forms, instead of long plain-text questionnaires.
+Fall back to chat text only for free-form answers.
+
+Follow the Novelist operating contract below. Use harness tools to write
 canonical Markdown sources; do not invent alternate directory layouts.
 
 Do not silently inject analytical-review into ordinary drafting or publish flows.

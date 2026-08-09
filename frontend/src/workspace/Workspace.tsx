@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import type { OpenTab } from "../App";
 import { fetchTree, readFile, writeFile, type TreeNode } from "../api";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
-import { AgentStatus } from "./AgentStatus";
+import { AgentPanel } from "../chat/AgentPanel";
 import { FileTree } from "./FileTree";
 
 type Props = {
@@ -134,8 +134,8 @@ export function Workspace({ tabs, activeId, onSelect, onClose, onHome, onCreateA
           ) : (
             <p className="editor-empty">왼쪽에서 파일을 선택하세요.</p>
           )}
-          <AgentStatus projectId={active.id} bootstrap={Boolean(active.bootstrap)} />
         </section>
+        <AgentPanel projectId={active.id} projectTitle={active.title} bootstrap={Boolean(active.bootstrap)} />
       </div>
     </div>
   );
