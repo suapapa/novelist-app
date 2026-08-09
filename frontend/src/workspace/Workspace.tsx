@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useState } from "react";
 import type { OpenTab } from "../App";
 import { fetchTree, readFile, writeFile, type TreeNode } from "../api";
-import { FileTree } from "./FileTree";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
+import { AgentStatus } from "./AgentStatus";
+import { FileTree } from "./FileTree";
 
 type Props = {
   tabs: OpenTab[];
@@ -133,7 +134,7 @@ export function Workspace({ tabs, activeId, onSelect, onClose, onHome, onCreateA
           ) : (
             <p className="editor-empty">왼쪽에서 파일을 선택하세요.</p>
           )}
-          <div className="agent-slot">에이전트 패널은 Phase 2–3에서 연결됩니다.</div>
+          <AgentStatus projectId={active.id} bootstrap={Boolean(active.bootstrap)} />
         </section>
       </div>
     </div>

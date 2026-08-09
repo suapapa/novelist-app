@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from app.agent_runtime import default_bootstrap_message, run_agent_turn
 from app.config import Settings, get_settings
 from app.workspace import service
 
@@ -19,6 +20,12 @@ class CreateProjectRequest(BaseModel):
 
 class WriteFileRequest(BaseModel):
     content: str
+
+
+class AgentChatRequest(BaseModel):
+    message: str = Field(min_length=1)
+    projectId: str | None = None
+    sessionId: str | None = None
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -104,6 +111,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return {"path": file_path, "status": "saved"}
+
+    @app.get("/api/agent/bootstrap-prompt")
+    def get_bootstrap_prompt() -> dict[str, str]:
+        return {"prompt": default_bootstrap_message(settings), "locale": settings.app_locale}
+
+    @app.get("/api/agent/info")
+    def get_agent_info() -> dict[str, object]:
+        from app.agent import build_novelist_agent
+
+        agent = build_novelist_agent(settings, project_id=None)
+        tool_names = []
+        for tool in agent.tools or []:
+            name = getattr(tool, "name", None) or getattr(getattr(tool, "func", None), "__name__", None)
+            if name:
+                tool_names.append(name)
+        return {
+            "name": agent.name,
+            "provider": settings.llm_provider,
+            "locale": settings.app_locale,
+            "tools": tool_names,
+            "skillCount": 9,
+        }
+
+    @app.post("/api/agent/chat")
+    async def post_agent_chat(body: AgentChatRequest) -> dict[str, object]:
+        try:
+            return await run_agent_turn(
+                settings,
+                project_id=body.projectId,
+                message=body.message,
+                session_id=body.sessionId,
+            )
+        except Exception as exc:  # noqa: BLE001 - surface LLM/config errors to client
+            raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     return app
 
