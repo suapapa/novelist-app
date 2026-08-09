@@ -1,3 +1,13 @@
 # novelist-app backend
 
-Python FastAPI + ADK agent service. Phase 0 ships package scaffolding only; agent wiring lands in later phases.
+FastAPI service for project/file APIs (agent wiring in later phases).
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+From repo root, copy `.env.example` to `.env` as needed.
