@@ -35,6 +35,10 @@ export default function App() {
     setActiveId(project.id);
   };
 
+  const consumeBootstrap = (id: string) => {
+    setTabs((prev) => prev.map((t) => (t.id === id ? { ...t, bootstrap: false } : t)));
+  };
+
   const handleCreate = async (title: string) => {
     setError(null);
     const project = await createProject(title);
@@ -81,9 +85,8 @@ export default function App() {
           setActiveId(null);
           setTabs([]);
         }}
-        onOpenExisting={() => {
-          /* keep tabs; show landing overlay by clearing active? stay in workspace */
-        }}
+        onOpenExisting={() => undefined}
+        onBootstrapConsumed={consumeBootstrap}
         onCreateAnother={async (title: string) => {
           const project = await createProject(title);
           await refreshProjects();

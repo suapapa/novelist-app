@@ -4,6 +4,7 @@ import { fetchTree, readFile, writeFile, type TreeNode } from "../api";
 import { MarkdownEditor } from "../editor/MarkdownEditor";
 import { AgentPanel } from "../chat/AgentPanel";
 import { FileTree } from "./FileTree";
+import { WorkspaceSyncProvider, useWorkspaceSync } from "./sync";
 
 type Props = {
   tabs: OpenTab[];
@@ -13,10 +14,27 @@ type Props = {
   onHome: () => void;
   onOpenExisting: () => void;
   onCreateAnother: (title: string) => Promise<void>;
+  onBootstrapConsumed: (id: string) => void;
 };
 
-export function Workspace({ tabs, activeId, onSelect, onClose, onHome, onCreateAnother }: Props) {
-  const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
+function WorkspaceBody({
+  active,
+  onSelect,
+  onClose,
+  onHome,
+  onCreateAnother,
+  onBootstrapConsumed,
+  tabs,
+}: {
+  active: OpenTab;
+  tabs: OpenTab[];
+  onSelect: (id: string) => void;
+  onClose: (id: string) => void;
+  onHome: () => void;
+  onCreateAnother: (title: string) => Promise<void>;
+  onBootstrapConsumed: (id: string) => void;
+}) {
+  const { treeVersion, pendingOpenPath, clearPendingOpenPath } = useWorkspaceSync();
   const [tree, setTree] = useState<TreeNode | null>(null);
   const [filePath, setFilePath] = useState<string | null>("project.md");
   const [content, setContent] = useState("");
@@ -43,7 +61,7 @@ export function Workspace({ tabs, activeId, onSelect, onClose, onHome, onCreateA
         setFilePath(initial);
         setContent(text);
         setSavedContent(text);
-        setStatus(active.bootstrap ? "새 프로젝트 — 에이전트 연결은 다음 단계에서 활성화됩니다." : "열림");
+        setStatus(active.bootstrap ? "새 프로젝트 — 에이전트 부트스트랩 중" : "열림");
       } catch (err) {
         if (!cancelled) setStatus(err instanceof Error ? err.message : String(err));
       }
@@ -51,7 +69,27 @@ export function Workspace({ tabs, activeId, onSelect, onClose, onHome, onCreateA
     return () => {
       cancelled = true;
     };
-  }, [active.id, active.bootstrap]);
+  }, [active.id]);
+
+  useEffect(() => {
+    reloadTree(active.id).catch(() => undefined);
+  }, [treeVersion, active.id]);
+
+  useEffect(() => {
+    if (!pendingOpenPath) return;
+    const path = pendingOpenPath;
+    clearPendingOpenPath();
+    (async () => {
+      if (dirty && !window.confirm("저장하지 않은 변경이 있습니다. 에이전트가 요청한 파일로 이동할까요?")) {
+        return;
+      }
+      const text = await readFile(active.id, path);
+      setFilePath(path);
+      setContent(text);
+      setSavedContent(text);
+      setStatus("에이전트가 열음");
+    })().catch((err: Error) => setStatus(err.message));
+  }, [pendingOpenPath, active.id, clearPendingOpenPath, dirty]);
 
   const openFile = async (path: string) => {
     if (dirty && !window.confirm("저장하지 않은 변경이 있습니다. 이동할까요?")) return;
@@ -135,8 +173,27 @@ export function Workspace({ tabs, activeId, onSelect, onClose, onHome, onCreateA
             <p className="editor-empty">왼쪽에서 파일을 선택하세요.</p>
           )}
         </section>
-        <AgentPanel projectId={active.id} projectTitle={active.title} bootstrap={Boolean(active.bootstrap)} />
+        <AgentPanel
+          projectId={active.id}
+          projectTitle={active.title}
+          bootstrap={Boolean(active.bootstrap)}
+          openPath={filePath}
+          onBootstrapConsumed={() => onBootstrapConsumed(active.id)}
+        />
       </div>
     </div>
   );
+}
+
+export function Workspace(props: Props) {
+  const active = props.tabs.find((t) => t.id === props.activeId) ?? props.tabs[0];
+  return (
+    <WorkspaceSyncProvider projectId={active.id} openPath={null}>
+      <WorkspaceInner {...props} active={active} />
+    </WorkspaceSyncProvider>
+  );
+}
+
+function WorkspaceInner(props: Props & { active: OpenTab }) {
+  return <WorkspaceBody {...props} />;
 }

@@ -18,7 +18,8 @@
     "@copilotkit/runtime": "^1.66.4",
     "@uiw/react-codemirror": "^4.23.10",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

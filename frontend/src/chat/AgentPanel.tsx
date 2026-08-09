@@ -3,14 +3,25 @@ import { CopilotKit, useCopilotChat, useCopilotReadable } from "@copilotkit/reac
 import { CopilotChat } from "@copilotkit/react-ui";
 import { basicCatalog } from "@copilotkit/a2ui-renderer";
 import "@copilotkit/react-ui/styles.css";
+import { WorkspaceFrontendTools } from "./WorkspaceFrontendTools";
 
 type Props = {
   projectId: string;
   projectTitle: string;
   bootstrap: boolean;
+  openPath: string | null;
+  onBootstrapConsumed: () => void;
 };
 
-function BootstrapOnce({ enabled, projectId }: { enabled: boolean; projectId: string }) {
+function BootstrapOnce({
+  enabled,
+  projectId,
+  onBootstrapConsumed,
+}: {
+  enabled: boolean;
+  projectId: string;
+  onBootstrapConsumed: () => void;
+}) {
   const started = useRef(false);
   const { appendMessage, isLoading } = useCopilotChat();
 
@@ -18,7 +29,7 @@ function BootstrapOnce({ enabled, projectId }: { enabled: boolean; projectId: st
     description: "Active novelist workspace",
     value: {
       projectId,
-      note: "Pass this projectId to every skill/workspace tool call.",
+      note: "Pass this projectId to every skill/workspace tool call. After writes, call refresh_workspace_ui and open_workspace_file.",
     },
   });
 
@@ -35,18 +46,25 @@ function BootstrapOnce({ enabled, projectId }: { enabled: boolean; projectId: st
         role: "user",
         content: data.prompt,
       } as unknown as Parameters<typeof appendMessage>[0]);
+      onBootstrapConsumed();
     })().catch(() => {
       started.current = false;
     });
     return () => {
       cancelled = true;
     };
-  }, [enabled, projectId, appendMessage, isLoading]);
+  }, [enabled, projectId, appendMessage, isLoading, onBootstrapConsumed]);
 
   return null;
 }
 
-export function AgentPanel({ projectId, projectTitle, bootstrap }: Props) {
+export function AgentPanel({
+  projectId,
+  projectTitle,
+  bootstrap,
+  openPath,
+  onBootstrapConsumed,
+}: Props) {
   return (
     <div className="agent-panel">
       <div className="agent-panel-header">
@@ -58,9 +76,14 @@ export function AgentPanel({ projectId, projectTitle, bootstrap }: Props) {
         runtimeUrl="/api/copilotkit"
         agent="novelist"
         a2ui={{ catalog: basicCatalog }}
-        properties={{ projectId }}
+        properties={{ projectId, openPath }}
       >
-        <BootstrapOnce enabled={bootstrap} projectId={projectId} />
+        <WorkspaceFrontendTools />
+        <BootstrapOnce
+          enabled={bootstrap}
+          projectId={projectId}
+          onBootstrapConsumed={onBootstrapConsumed}
+        />
         <CopilotChat
           labels={{
             title: "novelist-app",
