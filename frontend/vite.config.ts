@@ -7,14 +7,10 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": {
+      // Proxy REST to FastAPI, but leave /api/copilotkit for the Vite plugin.
+      "^/api/(?!copilotkit)": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        bypass(req) {
-          if (req.url?.startsWith("/api/copilotkit")) {
-            return req.url;
-          }
-        },
       },
     },
   },

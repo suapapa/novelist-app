@@ -13,6 +13,7 @@ function createHandler() {
     agents: {
       novelist: new HttpAgent({ url: AGUI_URL }),
     },
+    a2ui: { injectA2UITool: true },
   });
   return copilotRuntimeNodeHttpEndpoint({
     runtime,
@@ -21,13 +22,23 @@ function createHandler() {
   });
 }
 
-/** Vite middleware hosting CopilotRuntime → Python AG-UI (/api/agui). */
+/**
+ * Vite middleware hosting CopilotRuntime → Python AG-UI (/api/agui).
+ *
+ * Important: do not mount with `use("/api/copilotkit", …)` — Connect strips the
+ * prefix so Hono (basePath=/api/copilotkit) would see `/info` and 404.
+ */
 export function copilotKitPlugin(): Plugin {
   return {
     name: "novelist-copilotkit",
     configureServer(server) {
       const handle = createHandler();
-      server.middlewares.use("/api/copilotkit", ((req, res, next) => {
+      server.middlewares.use(((req, res, next) => {
+        const url = req.url ?? "";
+        if (!url.startsWith("/api/copilotkit")) {
+          next();
+          return;
+        }
         Promise.resolve(handle(req as Connect.IncomingMessage, res))
           .then(() => undefined)
           .catch(next);
